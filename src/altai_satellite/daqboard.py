@@ -76,9 +76,9 @@ class AltaiDaqBoard:
             self._daqboard.alpide_cmd_issue(AltaiCmd.GRST)
 
             # now for monitoring, also start clean
-            self._clear_monitors()
+            self.clear_monitors()
 
-    def _clear_monitors(self) -> None:
+    def clear_monitors(self) -> None:
         """reset monitor"""
         self._daqboard.rdopar.clr.issue()
         self._daqboard.trgmon.clr.issue()

@@ -72,8 +72,10 @@ class Altai(TransmitterSatellite, version=__version__):
 
         return "Do landing complete"
 
-    def do_starting(self, run_identifer: str) -> str:
+    def do_starting(self, run_identifier: str) -> str:
         """start, set bor"""
+        self.daq.clear_monitors()
+
         self.bor = (
             {"eudaq_event": f"ALPIDE_plane_{self.daq.plane}"}
             | {"write_as_blocks": True}
@@ -131,19 +133,19 @@ class Altai(TransmitterSatellite, version=__version__):
     # =========================================
 
     @schedule_metric("mA", 5)
-    def idda(self) -> float | None:
+    def IDDA(self) -> float | None:
         return self.daq.get_power_status()[0]
 
     @schedule_metric("mA", 5)
-    def iddd(self) -> float | None:
+    def IDDD(self) -> float | None:
         return self.daq.get_power_status()[1]
 
     @schedule_metric("C", 5, [SatelliteState.RUN])
-    def temperature(self) -> float | None:
+    def TEMPERATURE(self) -> float | None:
         return self.daq.get_carrier_temp()
 
     @schedule_metric("", 5, [SatelliteState.RUN])
-    def trigger_id(self) -> int | None:
+    def TRIGGER_ID(self) -> int | None:
         return self._last_trigger_id
 
     # =========================================
