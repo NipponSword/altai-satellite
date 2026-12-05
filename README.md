@@ -95,7 +95,10 @@ The following metrics are distributed by this satellite and can be subscribed to
 
 | Metric | Description | Value Type | Interval |
 | ------ | ----------- | ---------- | -------- |
-| `idda` | Current IDDA  | Float | 5s |
-| `iddd` | Current IDDD  | Float | 5s |
-| `temperature` | Current temperature of chip board  | Float | 5s |
-| `trigger_id` | Current trigger_id decoded from DAQ raw data | Int | 5s |
+| `IDDA` | Current IDDA  | Float | 5s |
+| `IDDD` | Current IDDD  | Float | 5s |
+| `TEMPERATURE` | Current temperature of chip board  | Float | 5s |
+| `TRIGGER_ID` | Current trigger_id decoded from DAQ raw data | Int | 5s |
+| `TRIGGER_RATE` | Trigger rate | Float | 5s |
+| `TRIGGERS_LOST` | Number of triggers lost. should be zero | Int | 5s |
+| `DEAD_TIME` | Dead time due to ALTAI busy | Float | 5s | 
