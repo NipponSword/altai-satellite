@@ -25,7 +25,7 @@ jobs:
         run: pip install -e .[dev]
 
       - name: Run basedpyright
-        run: basedpyright src
+        run: uv run basedpyright src
 
   lint-ruff:
     name: Python Lint Check (ruff)
