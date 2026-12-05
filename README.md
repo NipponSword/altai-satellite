@@ -53,16 +53,16 @@ The following parameters are read and interpreted by this satellite. Parameters 
 | `plane` | Plane number in the telescope | int | - |
 | `trigger_mode` | Trigger mode. `"primary"` or `"replica"` | str | - |
 | `strobe_length` | Strobe length | int | - |
-| `vcasn` | AFE voltage VCASN | int | - |
-| `vcasn2` | AFE voltage VCASN2| int | - |
-| `ithr` | AFE current ITHR | int | - |
-| `vclip` | AFE voltage VCLIP | int | - |
-| `idb` | AFE current IDB | int | - |
+| `vcasn` | front-end voltage VCASN | int | - |
+| `vcasn2` | front-end voltage VCASN2| int | - |
+| `ithr` | front-end current ITHR | int | `50` |
+| `vclip` | front-end voltage VCLIP | int | `0` |
+| `idb` | front-end current IDB | int | `29` |
+| `vresetd` | front-end voltage VRESETD | int | `147` |
 | `chip_id` | Chip ID | int | `0x10` |
 | `min_spacing` | Minimum spacing to accept the next trigger | int | `0` |
 | `fixed_busy` | Fixed time of busy once accepting trigger | int | `0` |
 | `rdo_mode` | Readout mode. `"dataport"` or `"dctrl"` | int | `"dataport"` |
-| `vresetd` | AFE voltage VRESETD | int | `147` |
 
 ### Configuration Example
 
@@ -95,7 +95,10 @@ The following metrics are distributed by this satellite and can be subscribed to
 
 | Metric | Description | Value Type | Interval |
 | ------ | ----------- | ---------- | -------- |
-| `idda` | Current IDDA  | Float | 5s |
-| `iddd` | Current IDDD  | Float | 5s |
-| `temperature` | Current temperature of chip board  | Float | 5s |
-| `trigger_id` | Current trigger_id decoded from DAQ raw data | Int | 5s |
+| `IDDA` | Current IDDA  | Float | 5s |
+| `IDDD` | Current IDDD  | Float | 5s |
+| `TEMPERATURE` | Current temperature of chip board  | Float | 5s |
+| `TRIGGER_ID` | Current trigger_id decoded from DAQ raw data | Int | 5s |
+| `TRIGGER_RATE` | Trigger rate | Float | 5s |
+| `TRIGGERS_LOST` | Number of triggers lost. should be zero | Int | 5s |
+| `DEAD_TIME` | Dead time due to ALTAI busy | Float | 5s | 

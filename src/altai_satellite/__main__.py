@@ -2,6 +2,7 @@
 SPDX-FileCopyrightText: 2025 DESY and the Constellation authors
 SPDX-License-Identifier: EUPL-1.2
 """
+
 from constellation.core.logging import setup_cli_logging
 from constellation.core.transmitter_satellite import TransmitterSatelliteArgumentParser
 
@@ -13,10 +14,7 @@ def main(args=None):
     """altai satellite"""
 
     # Get a dict of the parsed arguments
-    parser = TransmitterSatelliteArgumentParser(
-        description=main.__doc__,
-        version=__version__
-        )
+    parser = TransmitterSatelliteArgumentParser(description=main.__doc__, version=__version__)
     args = vars(parser.parse_args(args))
 
     # Set up logging

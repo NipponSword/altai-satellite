@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2025 DESY and the Constellation authors
+# SPDX-License-Identifier: CC0-1.0
+
+[Altai._default]
+trigger_mode = "replica"
+ithr = 50
+vcasn = 50
+strobe_length = 100
+
+[Altai.plane_0]
+serial = "" #TODO
+plane = 0
+trigger_mode = "primary"
+
+[Altai.plane_1]
+serial = "" #TODO
+plane = 1
+trigger_mode = "replica"
+
+[EudaqNativeWriter.ALTAI]
+_data.receive_from = [ "Altai.plane_0", "Altai.plane_1"]
+output_directory = "data"
+

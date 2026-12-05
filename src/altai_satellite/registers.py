@@ -7,6 +7,7 @@ from enum import IntEnum, unique
 
 N_REGIONS = 32
 
+
 @unique
 class AltaiReg(IntEnum):
     #   NAME        =  addr
@@ -49,6 +50,7 @@ class AltaiReg(IntEnum):
     BUFFER_BYPASS = 0x060F
     SEU_COUNTER = 0x0700
     TEST_CONTROL = 0x0701
+
 
 @unique
 class AltaiCmd(IntEnum):
