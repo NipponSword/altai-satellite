@@ -3,6 +3,7 @@ SPDX-FileCopyrightText: 2025 DESY and the Constellation authors
 SPDX-License-Identifier: EUPL-1.2
 """
 
+import threading
 from time import monotonic, sleep
 
 from constellation.core.configuration import Configuration
@@ -11,9 +12,10 @@ from constellation.core.protocol.cscp1 import SatelliteState
 from constellation.core.transmitter_satellite import TransmitterSatellite
 
 from . import __version__
-from .daqboard import AltaiDaqBoard, RdoMode, TriggerMode
+from .daqboard import AltaiDaqBoard, RdoMode, TriggerMode, TriggerCounters
 
 POWER_CHECK_INTERVAL = 5.0  # s
+TRIGGER_METRIC_INTERVAL = 5  # s
 
 
 class Altai(TransmitterSatellite, version=__version__):
@@ -29,6 +31,11 @@ class Altai(TransmitterSatellite, version=__version__):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._last_trigger_id = 0
+        self._counters_lock = threading.Lock()
+        self._counters: TriggerCounters | None = None
+        self._counters_time = 0.0
+        self._prev_counters: TriggerCounters | None = None
+        self._prev_counters_time = 0.0
 
     # =========================================
     # Constellation methods
@@ -75,6 +82,7 @@ class Altai(TransmitterSatellite, version=__version__):
     def do_starting(self, run_identifier: str) -> str:
         """start, set bor"""
         self.daq.clear_monitors()
+        self._prev_counters = None
 
         self.bor = (
             {"eudaq_event": f"ALPIDE_plane_{self.daq.plane}"}
@@ -147,6 +155,30 @@ class Altai(TransmitterSatellite, version=__version__):
     @schedule_metric("", 5, [SatelliteState.RUN])
     def TRIGGER_ID(self) -> int | None:
         return self._last_trigger_id
+
+
+    @schedule_metric("Hz", TRIGGER_METRIC_INTERVAL, [SatelliteState.RUN])
+    def TRIGGER_RATE(self) -> float | None:
+        now, prev = self._update_counters()
+        if prev is None:
+            return None
+        (t1, c1), (t0, c0) = now, prev
+        return (c1.accepted - c0.accepted) / (t1 - t0)
+
+    @schedule_metric("", TRIGGER_METRIC_INTERVAL, [SatelliteState.RUN])
+    def TRIGGERS_LOST(self) -> int | None:
+        (_, c), _ = self._update_counters()
+        return c.requested - c.accepted          # since run start
+
+    @schedule_metric("%", TRIGGER_METRIC_INTERVAL, [SatelliteState.RUN])
+    def DEADTIME(self) -> float | None:
+        now, prev = self._update_counters()
+        if prev is None:
+            return None
+        (_, c1), (_, c0) = now, prev
+        dt = c1.total_time - c0.total_time
+        return 100 * (c1.busy_time - c0.busy_time) / dt if dt else None
+        
 
     # =========================================
     # Utils
@@ -228,6 +260,19 @@ class Altai(TransmitterSatellite, version=__version__):
         }
 
         return configuration
+
+    def _update_counters(self):
+        """Read the board at most once per metric interval and share the result.
+
+        Returns ((time, counters), (prev_time, prev_counters) or None).
+        """
+        with self._counters_lock:
+            t = monotonic()
+            if self._counters is None or t - self._counters_time > TRIGGER_METRIC_INTERVAL / 2:
+                self._prev_counters, self._prev_counters_time = self._counters, self._counters_time
+                self._counters, self._counters_time = self.daq.read_trigger_counters(), t
+            prev = None if self._prev_counters is None else (self._prev_counters_time, self._prev_counters)
+            return (self._counters_time, self._counters), prev
 
 
 def parse_header(raw: bytes) -> tuple[int, int]:

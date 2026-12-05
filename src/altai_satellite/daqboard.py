@@ -6,12 +6,21 @@ SPDX-License-Identifier: EUPL-1.2
 # pyright: reportAttributeAccessIssue=false
 
 import threading
+from dataclasses import dataclass
 from enum import StrEnum
 
 from alpidedaqboard import ALPIDEDAQBoard
 
 from .registers import AltaiCmd, AltaiReg, dump_addresses
 
+@dataclass(frozen=True)
+class TriggerCounters:
+    """Latched TRGMON counters (64-bit, time in 80 MHz clock ticks)."""
+
+    requested: int
+    accepted: int
+    total_time: int
+    busy_time: int
 
 class TriggerMode(StrEnum):
     """Trigger mode configuration"""
@@ -186,6 +195,18 @@ class AltaiDaqBoard:
             bool: if False, ALTAI powered off
         """
         return self.get_power_status()[2]
+
+    def read_trigger_counters(self) -> TriggerCounters:
+        """Latch and read the TRGMON counters used for run-time metrics."""
+        with self._lock:
+            trgmon = self._daqboard.trgmon
+            trgmon.lat.issue()
+            return TriggerCounters(
+                requested=trgmon.ntrgreq.read(),
+                accepted=trgmon.ntrgacc.read(),
+                total_time=trgmon.ttot.read(),
+                busy_time=trgmon.tbsy.read(),
+            )
 
     def get_carrier_temp(self) -> float | None:
         """read register and get temperature
