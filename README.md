@@ -53,16 +53,16 @@ The following parameters are read and interpreted by this satellite. Parameters 
 | `plane` | Plane number in the telescope | int | - |
 | `trigger_mode` | Trigger mode. `"primary"` or `"replica"` | str | - |
 | `strobe_length` | Strobe length | int | - |
-| `vcasn` | AFE voltage VCASN | int | - |
-| `vcasn2` | AFE voltage VCASN2| int | - |
-| `ithr` | AFE current ITHR | int | - |
-| `vclip` | AFE voltage VCLIP | int | - |
-| `idb` | AFE current IDB | int | - |
+| `vcasn` | front-end voltage VCASN | int | - |
+| `vcasn2` | front-end voltage VCASN2| int | - |
+| `ithr` | front-end current ITHR | int | `50` |
+| `vclip` | front-end voltage VCLIP | int | `0` |
+| `idb` | front-end current IDB | int | `29` |
+| `vresetd` | front-end voltage VRESETD | int | `147` |
 | `chip_id` | Chip ID | int | `0x10` |
 | `min_spacing` | Minimum spacing to accept the next trigger | int | `0` |
 | `fixed_busy` | Fixed time of busy once accepting trigger | int | `0` |
 | `rdo_mode` | Readout mode. `"dataport"` or `"dctrl"` | int | `"dataport"` |
-| `vresetd` | AFE voltage VRESETD | int | `147` |
 
 ### Configuration Example
 
