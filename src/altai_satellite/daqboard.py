@@ -87,12 +87,17 @@ class AltaiDaqBoard:
             self._daqboard.alpide_cmd_issue(AltaiCmd.GRST)
 
             # now for monitoring, also start clean
-            self.clear_monitors()
+            self._clear_monitors()
 
-    def clear_monitors(self) -> None:
+    def _clear_monitors(self) -> None:
         """reset monitor"""
         self._daqboard.rdopar.clr.issue()
         self._daqboard.trgmon.clr.issue()
+
+    def clear_monitors(self) -> None:
+        """Clear firmware monitor counters (call at the start of each run)."""
+        with self._lock:
+            self._clear_monitors()
 
     def configure(self, conf: dict) -> None:
         """lets configure

@@ -82,7 +82,8 @@ class Altai(TransmitterSatellite, version=__version__):
     def do_starting(self, run_identifier: str) -> str:
         """start, set bor"""
         self.daq.clear_monitors()
-        self._prev_counters = None
+        with self._counters_lock:
+            self._counters = self._prev_counters = None
 
         self.bor = (
             {"eudaq_event": f"ALPIDE_plane_{self.daq.plane}"}
