@@ -13,6 +13,7 @@ from alpidedaqboard import ALPIDEDAQBoard
 
 from .registers import AltaiCmd, AltaiReg, dump_addresses
 
+
 @dataclass(frozen=True)
 class TriggerCounters:
     """Latched TRGMON counters (64-bit, time in 80 MHz clock ticks)."""
@@ -21,6 +22,7 @@ class TriggerCounters:
     accepted: int
     total_time: int
     busy_time: int
+
 
 class TriggerMode(StrEnum):
     """Trigger mode configuration"""

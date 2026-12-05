@@ -12,7 +12,7 @@ from constellation.core.protocol.cscp1 import SatelliteState
 from constellation.core.transmitter_satellite import TransmitterSatellite
 
 from . import __version__
-from .daqboard import AltaiDaqBoard, RdoMode, TriggerMode, TriggerCounters
+from .daqboard import AltaiDaqBoard, RdoMode, TriggerCounters, TriggerMode
 
 POWER_CHECK_INTERVAL = 5.0  # s
 TRIGGER_METRIC_INTERVAL = 5  # s
@@ -156,7 +156,6 @@ class Altai(TransmitterSatellite, version=__version__):
     def TRIGGER_ID(self) -> int | None:
         return self._last_trigger_id
 
-
     @schedule_metric("Hz", TRIGGER_METRIC_INTERVAL, [SatelliteState.RUN])
     def TRIGGER_RATE(self) -> float | None:
         now, prev = self._update_counters()
@@ -168,7 +167,7 @@ class Altai(TransmitterSatellite, version=__version__):
     @schedule_metric("", TRIGGER_METRIC_INTERVAL, [SatelliteState.RUN])
     def TRIGGERS_LOST(self) -> int | None:
         (_, c), _ = self._update_counters()
-        return c.requested - c.accepted          # since run start
+        return c.requested - c.accepted  # since run start
 
     @schedule_metric("%", TRIGGER_METRIC_INTERVAL, [SatelliteState.RUN])
     def DEADTIME(self) -> float | None:
@@ -178,7 +177,6 @@ class Altai(TransmitterSatellite, version=__version__):
         (_, c1), (_, c0) = now, prev
         dt = c1.total_time - c0.total_time
         return 100 * (c1.busy_time - c0.busy_time) / dt if dt else None
-        
 
     # =========================================
     # Utils
