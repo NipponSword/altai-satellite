@@ -84,7 +84,10 @@ class Altai(TransmitterSatellite, version=__version__):
     def do_starting(self, run_identifier: str) -> str:
         """start, set bor"""
         self.daq.clear_monitors()
+
+        # --- reset counters in ALTAI and satellite
         self.daq.reset_event_counter()
+        self._last_trigger_id = 0
         with self._counters_lock:
             self._counters = self._prev_counters = None
 
