@@ -99,6 +99,13 @@ class AltaiDaqBoard:
         with self._lock:
             self._clear_monitors()
 
+    def reset_event_counter(self) -> None:
+        """event number (header trigger ID) and timestamp back to 0, call at every Start"""
+        with self._lock:
+            self._daqboard.evtbld.rst.issue()
+            self._daqboard.tsys.clr.issue()
+            self._daqboard.purge_events()
+
     def configure(self, conf: dict) -> None:
         """lets configure
 

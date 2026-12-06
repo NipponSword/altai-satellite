@@ -63,6 +63,7 @@ class Altai(TransmitterSatellite, version=__version__):
         """
         self.daq.stop_trigger()
         self.daq.power_on()
+        self.log.info("ALTAI power on complete")
 
         sleep(0.1)
         if not self.daq.is_powered():
@@ -76,12 +77,14 @@ class Altai(TransmitterSatellite, version=__version__):
     def do_landing(self) -> str:
         """land, power off"""
         self.daq.power_off()
+        self.log.info("ALTAI power off complete")
 
         return "Do landing complete"
 
     def do_starting(self, run_identifier: str) -> str:
         """start, set bor"""
         self.daq.clear_monitors()
+        self.daq.reset_event_counter()
         with self._counters_lock:
             self._counters = self._prev_counters = None
 
@@ -122,6 +125,8 @@ class Altai(TransmitterSatellite, version=__version__):
             pass
 
         self.eor = self.daq.dump_registers() | self.daq.read_trigger_monitor()
+
+        self.log.info(f"Run end: last trigger ID {self._last_trigger_id}")
 
         return "Do stopping complete"
 
